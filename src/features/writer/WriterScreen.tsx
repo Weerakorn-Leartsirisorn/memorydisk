@@ -10,6 +10,7 @@ import {
 } from '../../core/compression';
 import { MAX_DISK_BYTES } from '../../core/constants';
 import { formatByteCount } from '../../core/disk';
+import { FloppyDisk } from '../../components/FloppyDisk';
 import { CollisionPrompt } from '../../components/CollisionPrompt';
 import { NoticeBanner } from '../../components/NoticeBanner';
 import { useLibraryStore } from '../../store/library';
@@ -145,6 +146,110 @@ function PassHistory({ passes }: { readonly passes: WriterSession['passes'] }) {
   );
 }
 
+const STAGE_STEPS = [
+  { type: 'validating', label: 'Validate draft' },
+  { type: 'encoding', label: 'Encode images' },
+  { type: 'packaging', label: 'Package archive' },
+  { type: 'verifying', label: 'Verify size and format' },
+] as const;
+
+function stageState(
+  step: (typeof STAGE_STEPS)[number]['type'],
+  stage: CompressionStage | null,
+): 'done' | 'active' | 'todo' {
+  if (stage === null) return 'todo';
+  const order = STAGE_STEPS.findIndex((item) => item.type === step);
+  const current = STAGE_STEPS.findIndex((item) => item.type === stage.type);
+  if (current < 0) return 'todo';
+  if (order < current) return 'done';
+  return order === current ? 'active' : 'todo';
+}
+
+/**
+ * Live view of the real write. Every value comes from the compression engine:
+ * the current stage, the image being encoded, and archive sizes already measured.
+ */
+function WritingPanel({ writer, color }: { readonly writer: WriterSession; readonly color: string }) {
+  const stage = writer.stage;
+  const encoding = stage?.type === 'encoding' ? stage : null;
+  const imageCount = encoding?.imageCount ?? 0;
+  const imagesDone =
+    encoding !== null
+      ? encoding.imageIndex - 1
+      : stage?.type === 'packaging' || stage?.type === 'verifying'
+        ? imageCount
+        : 0;
+  const lastMeasured = [...writer.passes].reverse().find((record) => record.archiveBytes !== null);
+
+  return (
+    <section
+      aria-labelledby="writing-heading"
+      className="bevel-in space-y-3 bg-paper p-4"
+      data-testid="writing-panel"
+    >
+      <div className="flex items-center gap-4">
+        <FloppyDisk color={color} className="drive-spin h-16 w-16 shrink-0" />
+        <div className="min-w-0">
+          <h2 id="writing-heading" className="m-0 text-lg font-bold">
+            Writing to disk
+          </h2>
+          <p className="m-0 text-sm text-ink-soft">
+            Real work, measured as it happens. The archive is only offered once it is complete and
+            within {formatByteCount(MAX_DISK_BYTES)} bytes.
+          </p>
+        </div>
+      </div>
+
+      <ol className="stage-list m-0 list-none space-y-1 p-0" aria-label="Writing stages">
+        {STAGE_STEPS.map((step) => {
+          const state = stageState(step.type, stage);
+          return (
+            <li key={step.type} data-state={state} className="flex items-center gap-2">
+              <span aria-hidden="true" className="inline-block w-5 text-center">
+                {state === 'done' ? '\u2713' : state === 'active' ? '\u25B6' : '\u00B7'}
+              </span>
+              <span>
+                {step.label}
+                {state === 'active' ? <span className="sr-only"> (in progress)</span> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      {imageCount > 0 ? (
+        <div className="space-y-1">
+          <p className="m-0 text-sm">
+            Images encoded in this pass: {imagesDone} of {imageCount}
+          </p>
+          <progress
+            className="meter meter-grape"
+            max={imageCount}
+            value={imagesDone}
+            aria-label="Images encoded in this pass"
+            data-testid="encode-progress"
+          />
+        </div>
+      ) : null}
+
+      {lastMeasured !== undefined && lastMeasured.archiveBytes !== null ? (
+        <div className="space-y-1">
+          <p className="m-0 text-sm" data-testid="last-measured">
+            Last measured archive: {formatByteCount(lastMeasured.archiveBytes)} bytes (
+            {capacityPercent(lastMeasured.archiveBytes)} of {formatByteCount(MAX_DISK_BYTES)})
+          </p>
+          <progress
+            className="meter"
+            max={MAX_DISK_BYTES}
+            value={Math.min(lastMeasured.archiveBytes, MAX_DISK_BYTES)}
+            aria-label="Last measured archive size"
+          />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function ArchiveResult({
   result,
   status,
@@ -165,25 +270,31 @@ function ArchiveResult({
 
   return (
     <section aria-labelledby="archive-heading" className="space-y-3" data-testid="archive-result">
-      <h2 id="archive-heading" className="m-0 text-lg font-bold">
-        {status === 'ready' ? 'Verified archive' : 'Previous verified archive'}
-      </h2>
-      <p className="m-0" data-testid="final-byte-size">
-        Final archive:{' '}
-        <strong data-testid="final-byte-value">{formatByteCount(archive.byteSize)}</strong>{' '}
-        bytes (
-        <span data-testid="capacity-percent">{capacityPercent(archive.byteSize)}</span> of{' '}
-        {formatByteCount(MAX_DISK_BYTES)} bytes)
-      </p>
-      <progress
-        className="h-5 w-full"
-        max={MAX_DISK_BYTES}
-        value={archive.byteSize}
-        aria-label="Archive capacity used"
-        data-testid="capacity-meter"
-      >
-        {capacityPercent(archive.byteSize)}
-      </progress>
+      <div className="capacity-hero space-y-2 p-4">
+        <h2 id="archive-heading" className="m-0 text-lg font-bold">
+          {status === 'ready' ? 'Verified archive' : 'Previous verified archive'}
+        </h2>
+        <p className="m-0" data-testid="final-byte-size">
+          Final archive:{' '}
+          <strong className="capacity-number text-2xl" data-testid="final-byte-value">
+            {formatByteCount(archive.byteSize)}
+          </strong>{' '}
+          bytes (<span data-testid="capacity-percent">{capacityPercent(archive.byteSize)}</span> of{' '}
+          {formatByteCount(MAX_DISK_BYTES)} bytes)
+        </p>
+        <progress
+          className="meter"
+          max={MAX_DISK_BYTES}
+          value={archive.byteSize}
+          aria-label="Archive capacity used"
+          data-testid="capacity-meter"
+        >
+          {capacityPercent(archive.byteSize)}
+        </progress>
+        <p className="m-0 text-sm text-ink-soft">
+          {formatByteCount(MAX_DISK_BYTES - archive.byteSize)} bytes free on this 1.44 MB disk.
+        </p>
+      </div>
       <p className="m-0 text-sm text-ink-soft">
         Original selected source: {formatByteCount(originalSelectedBytes)} bytes. Final size is
         measured from the real archive, not an estimate.
@@ -271,6 +382,7 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
   const clearNotice = useLibraryStore((state) => state.clearNotice);
   const saving = useLibraryStore((state) => state.busy);
   const savedNotice = useLibraryStore((state) => state.notice);
+  const markArchiveSaved = useWorkflowStore((state) => state.markArchiveSaved);
   const [downloadError, setDownloadError] = useState('');
 
   if (draft === null) {
@@ -315,7 +427,10 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
       setDownloadError(
         'This archive is no longer within capacity, so nothing was downloaded. Write it again.',
       );
+      return;
     }
+    // The user now holds a file for exactly this draft revision.
+    markArchiveSaved();
   }
 
   return (
@@ -358,6 +473,15 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
         </p>
       ) : null}
 
+      {running ? <WritingPanel writer={writer} color={draft.color} /> : null}
+
+      {writer.status === 'idle' ? (
+        <p className="bevel-in m-0 bg-paper p-3 text-ink-soft">
+          Writing encodes your selected images to WebP, packs everything into one archive, and
+          measures its real size. Nothing leaves your device.
+        </p>
+      ) : null}
+
       {writer.status === 'error' && writer.error !== null ? (
         <section
           aria-labelledby="write-error-heading"
@@ -395,8 +519,6 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
         </p>
       ) : null}
 
-      <PassHistory passes={writer.passes} />
-
       {showResult && result !== null ? (
         <ArchiveResult
           result={result}
@@ -415,6 +537,8 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
           Go to library
         </button>
       ) : null}
+
+      <PassHistory passes={writer.passes} />
     </div>
   );
 }

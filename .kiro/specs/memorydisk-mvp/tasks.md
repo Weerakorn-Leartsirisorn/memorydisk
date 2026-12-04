@@ -20,7 +20,7 @@ Execute in order; do not mark complete without evidence. Tasks reference require
 - [x] 6. Implement optional AI adapter and consent/review (R3)
   - Server-only OpenRouter adapter, strict request/response, consent preview, editable recommendations/story, timeout and abuse limits, manual fallback. Disable public AI until key and protection configured.
   - Test consent/no-network path, invalid AI response, pinned selection, outage fallback; run real smoke test with approved non-sensitive data if key available.
-- [ ] 7. Polish and verify (R6)
+- [x] 7. Polish and verify (R6)
   - Retro/Y2K disk artwork, responsive shell, writer transitions, actual byte meter, keyboard and reduced motion. Add optional sound only if time remains. Run full unit/property/integration/e2e tests, typecheck and build; document actual results.
 - [ ] 8. Deploy and prepare hackathon submission (R6)
   - Configure Vercel, smoke test public URL in clean browser, demo dataset with license, README setup/privacy/file format/AI caveats, capture Kiro usage evidence, keep `.kiro` in public repo, record concise demo showing real byte limit and round-trip. Confirm current official rules and deadline before submission. No credentials/personal photos in repository.

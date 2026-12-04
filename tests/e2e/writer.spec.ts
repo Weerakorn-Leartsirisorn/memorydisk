@@ -330,3 +330,34 @@ test.describe('mobile layout and keyboard path', () => {
     expect(overflow.bodyScrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
   });
 });
+
+test('no unsaved-draft warning after a successful save, and it returns after a further edit', async ({
+  page,
+}) => {
+  const original = readFileSync(resolve(process.cwd(), 'tests', 'fixtures', 'synthetic-bondi.png'));
+  await startDisk(page, 'Guard check');
+  await uploadBuffer(page, { name: 'tiny.png', mimeType: 'image/png', buffer: original });
+  await expect(page.getByText(/8 × 8 pixels/)).toBeVisible();
+
+  const unloadPrevented = () =>
+    page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+
+  expect(await unloadPrevented()).toBe(true);
+
+  await page.getByRole('button', { name: 'Continue to writer' }).click();
+  await writeAndMeasure(page);
+  // A finished write is not yet saved anywhere.
+  expect(await unloadPrevented()).toBe(true);
+
+  await page.getByRole('button', { name: 'Save to library' }).click();
+  await expect(page.getByRole('button', { name: 'Go to library' })).toBeVisible();
+  expect(await unloadPrevented()).toBe(false);
+
+  await page.getByRole('button', { name: 'Back to import' }).click();
+  await page.getByLabel('Caption for tiny.png').fill('Edited after save');
+  expect(await unloadPrevented()).toBe(true);
+});

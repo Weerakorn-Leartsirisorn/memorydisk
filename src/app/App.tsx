@@ -11,7 +11,7 @@ import { WriterScreen } from '../features/writer/WriterScreen';
 import { revokeAllObjectUrls } from '../adapters/objectUrls';
 import type { ImageEncoder } from '../core/compression';
 import type { ImageDecoder } from '../core/importer';
-import { stepLabel, useWorkflowStore, type StepId } from '../store/workflow';
+import { hasUnsavedWork, stepLabel, useWorkflowStore, type StepId } from '../store/workflow';
 
 interface AppProps {
   /** Test seam for browser image decoding; production uses the browser adapter. */
@@ -32,15 +32,11 @@ const SCREENS: Record<StepId, (props: AppProps) => ReactNode> = {
 export function App({ importDecoder, writerEncoder }: AppProps = {}) {
   const step = useWorkflowStore((state) => state.step);
   const announcement = useWorkflowStore((state) => state.announcement);
-  const draft = useWorkflowStore((state) => state.draft);
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
-  const hasUnsavedDraft =
-    draft !== null &&
-    (draft.memories.length > 0 ||
-      draft.description.trim() !== '' ||
-      draft.story.trim() !== '');
+  // Warn only about work that is not already in the library or exported.
+  const hasUnsavedDraft = useWorkflowStore(hasUnsavedWork);
 
   // Moving to a new screen keeps the draft; leaving/reloading the page does not.
   useEffect(() => {

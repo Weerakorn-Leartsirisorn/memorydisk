@@ -113,6 +113,11 @@ export interface WorkflowState {
   /** Monotonic revision; every content edit invalidates older write results. */
   revision: number;
   writer: WriterSession;
+  /**
+   * The draft revision whose verified archive was saved to the library or
+   * downloaded. Any later edit bumps `revision` and makes the draft unsaved again.
+   */
+  savedMark: { readonly draftId: string; readonly revision: number } | null;
   /** 'disabled' once the server reports AI is not configured, for this session. */
   aiAvailability: 'unknown' | 'disabled';
   navigate: (step: StepId) => void;
@@ -137,6 +142,8 @@ export interface WorkflowState {
   cancelWrite: () => void;
   /** Forgets writer state without touching the draft. */
   clearWriter: () => void;
+  /** Records that the current writer archive (for the unchanged draft) was saved or exported. */
+  markArchiveSaved: () => void;
   /** Discards the draft and releases every preview object URL it owns. */
   clearDraft: () => void;
   setAiDisabled: () => void;
@@ -156,8 +163,26 @@ export const initialWorkflowState = {
   draft: null as DiskDraft | null,
   revision: 0,
   writer: initialWriterSession,
+  savedMark: null as { readonly draftId: string; readonly revision: number } | null,
   aiAvailability: 'unknown' as 'unknown' | 'disabled',
 };
+
+/**
+ * True when the draft holds work that exists nowhere else: content was entered
+ * and the current revision has not been saved to the library or exported.
+ */
+export function hasUnsavedWork(
+  state: Pick<WorkflowState, 'draft' | 'revision' | 'savedMark'>,
+): boolean {
+  const { draft, savedMark } = state;
+  if (draft === null) return false;
+  const hasContent =
+    draft.memories.length > 0 || draft.description.trim() !== '' || draft.story.trim() !== '';
+  if (!hasContent) return false;
+  return !(
+    savedMark !== null && savedMark.draftId === draft.id && savedMark.revision === state.revision
+  );
+}
 
 interface ActiveWrite {
   readonly token: number;
@@ -494,12 +519,31 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
     set({ writer: initialWriterSession });
   },
 
+  markArchiveSaved: () => {
+    const { writer, draft, revision } = get();
+    // Only an archive built from exactly the current draft content counts.
+    if (
+      draft === null ||
+      writer.result === null ||
+      writer.draftId !== draft.id ||
+      writer.draftRevision !== revision
+    ) {
+      return;
+    }
+    set({ savedMark: { draftId: draft.id, revision } });
+  },
+
   clearDraft: () => {
     abortActiveWrite();
     revokeDraftPreviews(get().draft);
     // Also drop any decode-fallback URLs that are not part of a draft.
     revokeAllObjectUrls();
-    set({ draft: null, revision: get().revision + 1, writer: initialWriterSession });
+    set({
+      draft: null,
+      revision: get().revision + 1,
+      writer: initialWriterSession,
+      savedMark: null,
+    });
   },
   setAiDisabled: () => set({ aiAvailability: 'disabled' }),
   applyCurationReview: (proposals, decisions) => {

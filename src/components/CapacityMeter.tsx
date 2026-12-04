@@ -14,7 +14,7 @@ export function CapacityMeter({ bytes, label }: { readonly bytes: number; readon
         <span data-testid="disk-percent">{capacityPercent(bytes)}</span> of{' '}
         {formatByteCount(MAX_DISK_BYTES)} bytes
       </p>
-      <progress className="h-4 w-full" max={MAX_DISK_BYTES} value={bytes} aria-label={label}>
+      <progress className="meter" max={MAX_DISK_BYTES} value={bytes} aria-label={label}>
         {capacityPercent(bytes)}
       </progress>
     </div>

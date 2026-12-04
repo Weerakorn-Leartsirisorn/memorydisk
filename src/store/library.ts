@@ -108,6 +108,7 @@ export const useLibraryStore = create<LibraryState>()((set, get) => {
       }
       requestPersistence();
       await refresh();
+      if (origin === 'writer') useWorkflowStore.getState().markArchiveSaved();
       const verb = outcome.replaced ? 'Replaced' : 'Saved';
       set({
         pending: null,

@@ -7,12 +7,12 @@ export function Taskbar() {
 
   return (
     <nav aria-label="Workflow steps" className="bevel-out bg-silver px-2 py-1">
-      <ol className="m-0 flex list-none gap-1 overflow-x-auto p-1">
+      <ol className="m-0 flex list-none flex-wrap gap-1 p-1">
         {STEPS.map((item) => (
-          <li key={item.id} className="shrink-0">
+          <li key={item.id} className="min-w-0">
             <button
               type="button"
-              className="btn"
+              className="btn !min-h-9 !px-2 text-sm sm:!px-4 sm:text-base"
               aria-current={item.id === step ? 'step' : undefined}
               onClick={() => navigate(item.id)}
             >

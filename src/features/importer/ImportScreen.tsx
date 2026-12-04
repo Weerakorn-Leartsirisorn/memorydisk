@@ -50,7 +50,7 @@ function LimitedTextarea({
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="font-bold">
+      <label htmlFor={id} className="block font-bold">
         {label}
       </label>
       <textarea
@@ -295,22 +295,26 @@ export function ImportScreen({ decoder }: { readonly decoder?: ImageDecoder } = 
             No images yet. You can still write a notes-only disk, or add photos above.
           </p>
         ) : (
-          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4">
             {draft.memories.map((memory, index) => {
               const pinNoteId = `pin-note-${memory.id}`;
               const name = memory.file.name;
               return (
-                <li key={memory.id} className="bevel-in space-y-2 bg-paper p-3">
-                  <h3 className="m-0 break-words text-base font-bold">{name}</h3>
-                  <img
-                    src={memory.previewUrl}
-                    alt={`Preview of ${name}`}
-                    className="h-40 w-full bg-silver-light object-contain"
-                  />
-                  <p className="m-0 text-sm">
-                    {memory.width} × {memory.height} pixels ·{' '}
-                    {formatByteCount(memory.byteSize)} bytes · {memory.format.toUpperCase()}
-                  </p>
+                <li key={memory.id} className="bevel-in space-y-3 bg-paper p-3">
+                  <div className="flex items-start gap-3 sm:flex-col">
+                    <img
+                      src={memory.previewUrl}
+                      alt={`Preview of ${name}`}
+                      className="h-24 w-24 shrink-0 bg-silver-light object-contain sm:h-40 sm:w-full"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="m-0 break-words text-base font-bold">{name}</h3>
+                      <p className="m-0 text-sm text-ink-soft">
+                        {memory.width} × {memory.height} pixels ·{' '}
+                        {formatByteCount(memory.byteSize)} bytes · {memory.format.toUpperCase()}
+                      </p>
+                    </div>
+                  </div>
 
                   <LimitedTextarea
                     id={`caption-${memory.id}`}

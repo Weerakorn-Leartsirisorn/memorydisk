@@ -135,6 +135,19 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
     return buildCurationRequest(prepared.thumbnails, draft, includeText);
   }, [prepared, draft, includeText]);
 
+  // A phase change removes the button that was just pressed; move focus to the new content.
+  useEffect(() => {
+    const ids: Record<string, string> = {
+      preview: '#consent-heading',
+      review: '#review-heading',
+      refused: '[data-testid="ai-refused"]',
+      error: '[data-testid="ai-error"]',
+      applied: '[data-testid="review-summary"]',
+    };
+    const selector = ids[phase.name];
+    if (selector !== undefined) document.querySelector<HTMLElement>(selector)?.focus();
+  }, [phase.name]);
+
   if (draft === null) {
     return (
       <div className="space-y-4 p-4 sm:p-6">
@@ -331,7 +344,7 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
       {phase.name === 'intro' || phase.name === 'refused' ? intro : null}
 
       {phase.name === 'refused' ? (
-        <p className="bevel-in m-0 bg-paper p-3" role="status" data-testid="ai-refused">
+        <p className="bevel-in m-0 bg-paper p-3" role="status" tabIndex={-1} data-testid="ai-refused">
           Nothing was sent. Continue with manual selection, or prepare a new request later.
         </p>
       ) : null}
@@ -351,7 +364,7 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
           className="bevel-in space-y-3 bg-paper p-3"
           data-testid="consent-preview"
         >
-          <h2 id="consent-heading" className="m-0 text-lg font-bold">
+          <h2 id="consent-heading" tabIndex={-1} className="m-0 text-lg font-bold">
             Review exactly what will be sent
           </h2>
           <p className="m-0">
@@ -400,7 +413,7 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
             })}
           </ul>
 
-          <h3 className="m-0 text-base font-bold">Text</h3>
+          <h3 className="m-0 mt-4 text-base font-bold">Text</h3>
           <dl className="m-0 space-y-1" data-testid="consent-text">
             <div>
               <dt className="inline font-bold">Title: </dt>
@@ -444,7 +457,7 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
 
       {phase.name === 'error' ? (
         <div className="space-y-3">
-          <p role="alert" className="bevel-in m-0 bg-paper p-3 font-bold text-[#8a1c1c]" data-testid="ai-error">
+          <p role="alert" tabIndex={-1} className="bevel-in m-0 bg-paper p-3 font-bold text-[#8a1c1c]" data-testid="ai-error">
             {phase.error.message}
             {phase.error.retryAfterSeconds !== undefined
               ? ` You can retry in about ${phase.error.retryAfterSeconds} seconds.`
@@ -462,7 +475,7 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
       {phase.name === 'review' ? (
         <section aria-labelledby="review-heading" className="space-y-4" data-testid="ai-review">
           <div>
-            <h2 id="review-heading" className="m-0 text-lg font-bold">
+            <h2 id="review-heading" tabIndex={-1} className="m-0 text-lg font-bold">
               Review AI suggestions
             </h2>
             <p className="m-0 text-sm text-ink-soft">
@@ -652,7 +665,7 @@ export function CuratorScreen({ encoder, fetchImpl }: CuratorScreenProps = {}) {
       ) : null}
 
       {phase.name === 'applied' ? (
-        <p className="bevel-in m-0 bg-paper p-3" role="status" data-testid="review-summary">
+        <p className="bevel-in m-0 bg-paper p-3" role="status" tabIndex={-1} data-testid="review-summary">
           Applied: {phase.summary.deselectedIds.length} unticked,{' '}
           {phase.summary.captionIds.length} {phase.summary.captionIds.length === 1 ? 'caption' : 'captions'},{' '}
           story {phase.summary.storyChanged ? 'updated' : 'unchanged'}.

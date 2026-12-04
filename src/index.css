@@ -64,6 +64,79 @@
   .titlebar {
     background: linear-gradient(90deg, var(--color-bondi), var(--color-grape));
     color: var(--color-ink);
+    border-bottom: 2px solid rgb(255 255 255 / 0.55);
+  }
+
+  /* Prominent 1,474,560-byte product identity. */
+  .capacity-hero {
+    background: linear-gradient(135deg, #e6f6f8 0%, #f1ecfb 100%);
+    border: 2px solid var(--color-navy);
+    box-shadow: 4px 4px 0 rgb(31 42 68 / 0.35);
+  }
+  .capacity-number {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--color-navy);
+  }
+
+  /* Byte meter: native progress element, themed. Value is always a real measurement. */
+  progress.meter {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 1.25rem;
+    width: 100%;
+    border: 2px solid;
+    border-color: var(--color-silver-dark) #ffffff #ffffff var(--color-silver-dark);
+    background: var(--color-paper);
+  }
+  progress.meter::-webkit-progress-bar {
+    background: repeating-linear-gradient(90deg, #ffffff 0 7px, #e4e7ef 7px 8px);
+  }
+  progress.meter::-webkit-progress-value {
+    background: linear-gradient(180deg, #7fd0d9, #3f8f9b);
+    transition: width 250ms ease-out;
+  }
+  progress.meter::-moz-progress-bar {
+    background: linear-gradient(180deg, #7fd0d9, #3f8f9b);
+  }
+  progress.meter.meter-grape::-webkit-progress-value {
+    background: linear-gradient(180deg, #b7a3e6, #7658b8);
+  }
+  progress.meter.meter-grape::-moz-progress-bar {
+    background: linear-gradient(180deg, #b7a3e6, #7658b8);
+  }
+
+  .stage-list li[data-state='done'] {
+    color: var(--color-ink-soft);
+  }
+  .stage-list li[data-state='active'] {
+    font-weight: 700;
+  }
+  .drive-spin {
+    animation: disk-wobble 900ms ease-in-out infinite alternate;
+  }
+  .disk-insert {
+    animation: disk-insert 420ms ease-out both;
+  }
+  @keyframes disk-wobble {
+    from { transform: translateY(0) rotate(-2deg); }
+    to { transform: translateY(-4px) rotate(2deg); }
+  }
+  @keyframes disk-insert {
+    from { transform: translateY(-14px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .field::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.2rem 0.75rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-silver);
+    cursor: pointer;
+    border: 2px solid;
+    border-color: #ffffff var(--color-silver-dark) var(--color-silver-dark) #ffffff;
   }
 
   .btn {
@@ -81,6 +154,16 @@
     border: 2px solid;
     border-color: #ffffff var(--color-silver-dark) var(--color-silver-dark) #ffffff;
     box-shadow: inset -1px -1px 0 #8a8f9c, inset 1px 1px 0 var(--color-silver-light);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-silver-light);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #8fd3db;
+  }
+  .btn:disabled {
+    color: var(--color-silver-dark);
+    cursor: not-allowed;
   }
   .btn:active {
     border-color: var(--color-silver-dark) #ffffff #ffffff var(--color-silver-dark);
@@ -127,5 +210,12 @@
   }
   .floppy-hover:hover {
     transform: none;
+  }
+  .drive-spin,
+  .disk-insert {
+    animation: none !important;
+  }
+  progress.meter::-webkit-progress-value {
+    transition: none;
   }
 }

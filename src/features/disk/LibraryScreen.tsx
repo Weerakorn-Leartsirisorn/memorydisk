@@ -164,6 +164,24 @@ export function LibraryScreen() {
         <p className="m-0 mt-1 text-ink-soft">Make memories worth saving.</p>
       </div>
 
+      <section
+        aria-labelledby="capacity-heading"
+        className="capacity-hero flex flex-wrap items-center gap-4 p-4"
+      >
+        <FloppyDisk color="#69BEC8" className="disk-insert h-20 w-20 shrink-0" />
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 id="capacity-heading" className="m-0 text-sm font-bold uppercase tracking-wide text-ink-soft">
+            Capacity of every disk
+          </h2>
+          <p className="capacity-number m-0 text-3xl font-extrabold sm:text-4xl">
+            <strong>{formatByteCount(MAX_DISK_BYTES)} bytes</strong>
+          </p>
+          <p className="m-0 mt-1 text-ink-soft">
+            Exactly this many, including all archive overhead. &ldquo;{HISTORICAL_CAPACITY_LABEL}
+            &rdquo; is the historical floppy label, not the real limit.
+          </p>
+        </div>
+      </section>
       <NoticeBanner origin="library" />
       <CollisionPrompt origin="library" />
 
@@ -256,22 +274,15 @@ export function LibraryScreen() {
         </div>
       )}
 
-      <section aria-labelledby="capacity-heading" className="space-y-2">
-        <h2 id="capacity-heading" className="m-0 text-lg font-bold">
-          Capacity
+      <section aria-labelledby="storage-heading" className="space-y-1">
+        <h2 id="storage-heading" className="m-0 text-lg font-bold">
+          Where your disks live
         </h2>
-        <p className="m-0">
-          Every disk holds exactly{' '}
-          <strong>{formatByteCount(MAX_DISK_BYTES)} bytes</strong>, including all archive overhead.
-          &ldquo;{HISTORICAL_CAPACITY_LABEL}&rdquo; is the historical floppy label, not the real
-          limit.
-        </p>
         <p className="m-0 text-ink-soft">
           Disks are kept in this browser&rsquo;s storage, which is best-effort and can be cleared.
           Export a disk file to keep a backup. Disk files are not encrypted: anyone who has the
           file can read it.
         </p>
-      </section>
-    </div>
+      </section>    </div>
   );
 }

@@ -3,7 +3,7 @@ import { installObjectUrlStubs } from '../../tests/objectUrlStubs';
 import { TINY_WEBP_BYTES } from '../../tests/fixtures/webp';
 import { targetDimensions, type ImageEncoder } from '../core/compression';
 import type { MemoryItem } from '../core/disk';
-import { initialWorkflowState, useWorkflowStore } from './workflow';
+import { hasUnsavedWork, initialWorkflowState, useWorkflowStore } from './workflow';
 
 let urls: ReturnType<typeof installObjectUrlStubs>;
 
@@ -209,5 +209,37 @@ describe('writer session', () => {
   it('does nothing when there is no draft', async () => {
     await useWorkflowStore.getState().startWrite({ encoder: fastEncoder });
     expect(useWorkflowStore.getState().writer.status).toBe('idle');
+  });
+});
+
+describe('unsaved-draft guard', () => {
+  it('is unsaved before a save, clean after a save of the same revision, and unsaved again after an edit', async () => {
+    seedDraft([memory()]);
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(true);
+
+    await useWorkflowStore.getState().startWrite({ encoder: fastEncoder });
+    // A finished write alone is not a save.
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(true);
+
+    useWorkflowStore.getState().markArchiveSaved();
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(false);
+
+    expect(useWorkflowStore.getState().updateCaption('memory-1', 'Edited after save')).toBe(true);
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(true);
+  });
+
+  it('ignores a save mark when no archive exists for the current revision', () => {
+    seedDraft([memory()]);
+    useWorkflowStore.getState().markArchiveSaved();
+    expect(useWorkflowStore.getState().savedMark).toBeNull();
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(true);
+  });
+
+  it('is clean for an empty draft and after the draft is cleared', () => {
+    expect(useWorkflowStore.getState().startDraft('Trip', '#A58CDA')).toBeNull();
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(false);
+    seedDraft([memory()]);
+    useWorkflowStore.getState().clearDraft();
+    expect(hasUnsavedWork(useWorkflowStore.getState())).toBe(false);
   });
 });
