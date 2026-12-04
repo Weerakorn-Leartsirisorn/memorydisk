@@ -14,7 +14,7 @@ Execute in order; do not mark complete without evidence. Tasks reference require
 - [x] 4. Implement compression engine and writer UI (R4)
   - Browser encoder, bounded quality ladder, packaging each pass, real stage feedback, preview, explicit over-budget error, export guard.
   - Test actual image encode and archive output, cancellation, large input and over-budget refusal. Manual selection -> download must work now.
-- [ ] 5. Implement safe archive reader, library persistence and viewer (R1, R5)
+- [x] 5. Implement safe archive reader, library persistence and viewer (R1, R5)
   - Bounded ZIP extraction, strict validation, atomic IndexedDB save, safe story/images, import/export, collision handling and storage failure.
   - Test round-trip using actual exported file, malicious paths, duplicate entries, decompression limits, invalid schema, reload and offline viewer while app loaded.
 - [ ] 6. Implement optional AI adapter and consent/review (R3)

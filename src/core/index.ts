@@ -5,6 +5,8 @@ export * from './disk';
 export * from './errors';
 export * from './importer';
 export * from './manifest';
+export * from './reader';
 export * from './text';
 export * from './webp';
+export * from './webpDimensions';
 export * from './writer';

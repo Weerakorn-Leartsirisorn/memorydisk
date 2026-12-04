@@ -10,6 +10,9 @@ import {
 } from '../../core/compression';
 import { MAX_DISK_BYTES } from '../../core/constants';
 import { formatByteCount } from '../../core/disk';
+import { CollisionPrompt } from '../../components/CollisionPrompt';
+import { NoticeBanner } from '../../components/NoticeBanner';
+import { useLibraryStore } from '../../store/library';
 import { useWorkflowStore, type WriterSession } from '../../store/workflow';
 
 export interface WriterScreenProps {
@@ -147,11 +150,15 @@ function ArchiveResult({
   status,
   downloadError,
   onDownload,
+  onSave,
+  saving,
 }: {
   readonly result: CompressionSuccess;
   readonly status: WriterSession['status'];
   readonly downloadError: string;
   readonly onDownload: () => void;
+  readonly onSave: () => void;
+  readonly saving: boolean;
 }) {
   const { archive, pass, encodedImages, originalSelectedBytes } = result;
   const exportable = isExportableArchive(archive);
@@ -201,9 +208,14 @@ function ArchiveResult({
       )}
 
       {exportable ? (
-        <button type="button" className="btn btn-primary" onClick={onDownload}>
-          Download .memorydisk
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn btn-primary" onClick={onDownload}>
+            Download .memorydisk
+          </button>
+          <button type="button" className="btn" onClick={onSave} disabled={saving}>
+            Save to library
+          </button>
+        </div>
       ) : (
         <p role="alert" className="m-0 font-bold text-[#8a1c1c]">
           This archive is not within capacity and cannot be downloaded.
@@ -255,6 +267,10 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
   const startWrite = useWorkflowStore((state) => state.startWrite);
   const cancelWrite = useWorkflowStore((state) => state.cancelWrite);
   const navigate = useWorkflowStore((state) => state.navigate);
+  const saveBlob = useLibraryStore((state) => state.saveBlob);
+  const clearNotice = useLibraryStore((state) => state.clearNotice);
+  const saving = useLibraryStore((state) => state.busy);
+  const savedNotice = useLibraryStore((state) => state.notice);
   const [downloadError, setDownloadError] = useState('');
 
   if (draft === null) {
@@ -279,8 +295,15 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
       writer.status === 'canceled' ||
       writer.status === 'error');
 
+  function onSave() {
+    if (result === null) return;
+    // The exact archive Blob is re-read and validated by the safe reader first.
+    void saveBlob(result.archive.blob, 'writer');
+  }
+
   function onWrite() {
     setDownloadError('');
+    clearNotice('writer');
     void startWrite(encoder === undefined ? {} : { encoder });
   }
 
@@ -380,7 +403,17 @@ export function WriterScreen({ encoder }: WriterScreenProps = {}) {
           status={writer.status}
           downloadError={downloadError}
           onDownload={onDownload}
+          onSave={onSave}
+          saving={saving}
         />
+      ) : null}
+
+      <NoticeBanner origin="writer" />
+      <CollisionPrompt origin="writer" />
+      {savedNotice?.origin === 'writer' && savedNotice.kind === 'success' ? (
+        <button type="button" className="btn" onClick={() => navigate('library')}>
+          Go to library
+        </button>
       ) : null}
     </div>
   );
