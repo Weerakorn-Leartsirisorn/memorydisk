@@ -1,4 +1,4 @@
-import { InvalidImageError, type Result } from './errors';
+import { InvalidImageError, type Result } from './errors.js';
 
 export type WebpImageChunk = 'VP8 ' | 'VP8L' | 'VP8X';
 

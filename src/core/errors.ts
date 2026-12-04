@@ -1,4 +1,4 @@
-import { MAX_DISK_BYTES } from './constants';
+import { MAX_DISK_BYTES } from './constants.js';
 
 /** Stable, machine-readable failure codes for core operations. */
 export type MemoryDiskErrorCode =

@@ -32,6 +32,12 @@ import {
   type ImportBatchResult,
   type ImportProgress,
 } from '../core/importer';
+import {
+  applyReviewDecisions,
+  type ApplyReviewResult,
+  type ReviewDecisions,
+  type ReviewProposals,
+} from '../core/curationReview';
 
 export type StepId = 'library' | 'create' | 'import' | 'curate' | 'write' | 'view';
 
@@ -107,6 +113,8 @@ export interface WorkflowState {
   /** Monotonic revision; every content edit invalidates older write results. */
   revision: number;
   writer: WriterSession;
+  /** 'disabled' once the server reports AI is not configured, for this session. */
+  aiAvailability: 'unknown' | 'disabled';
   navigate: (step: StepId) => void;
   /** Validates and stores a draft, then moves to Import. Returns an error code on failure. */
   startDraft: (title: string, color: string) => TitleError | null;
@@ -131,6 +139,15 @@ export interface WorkflowState {
   clearWriter: () => void;
   /** Discards the draft and releases every preview object URL it owns. */
   clearDraft: () => void;
+  setAiDisabled: () => void;
+  /**
+   * Applies only explicitly accepted AI review decisions to the current
+   * draft. Returns null when there is no draft.
+   */
+  applyCurationReview: (
+    proposals: ReviewProposals,
+    decisions: ReviewDecisions,
+  ) => ApplyReviewResult | null;
 }
 
 export const initialWorkflowState = {
@@ -139,6 +156,7 @@ export const initialWorkflowState = {
   draft: null as DiskDraft | null,
   revision: 0,
   writer: initialWriterSession,
+  aiAvailability: 'unknown' as 'unknown' | 'disabled',
 };
 
 interface ActiveWrite {
@@ -482,5 +500,17 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
     // Also drop any decode-fallback URLs that are not part of a draft.
     revokeAllObjectUrls();
     set({ draft: null, revision: get().revision + 1, writer: initialWriterSession });
+  },
+  setAiDisabled: () => set({ aiAvailability: 'disabled' }),
+  applyCurationReview: (proposals, decisions) => {
+    const draft = get().draft;
+    if (draft === null) return null;
+    const result = applyReviewDecisions(draft, proposals, decisions);
+    if (!result.ok) return result;
+    const { value } = result;
+    if (value.deselectedIds.length > 0 || value.captionIds.length > 0 || value.storyChanged) {
+      commitDraftEdit(set, get, value.draft);
+    }
+    return result;
   },
 }));

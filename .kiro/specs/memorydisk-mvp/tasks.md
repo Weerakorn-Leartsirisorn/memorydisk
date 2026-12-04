@@ -17,8 +17,8 @@ Execute in order; do not mark complete without evidence. Tasks reference require
 - [x] 5. Implement safe archive reader, library persistence and viewer (R1, R5)
   - Bounded ZIP extraction, strict validation, atomic IndexedDB save, safe story/images, import/export, collision handling and storage failure.
   - Test round-trip using actual exported file, malicious paths, duplicate entries, decompression limits, invalid schema, reload and offline viewer while app loaded.
-- [ ] 6. Implement optional AI adapter and consent/review (R3)
-  - Server-only Gemini adapter, strict request/response, consent preview, editable recommendations/story, timeout and abuse limits, manual fallback. Disable public AI until key and protection configured.
+- [x] 6. Implement optional AI adapter and consent/review (R3)
+  - Server-only OpenRouter adapter, strict request/response, consent preview, editable recommendations/story, timeout and abuse limits, manual fallback. Disable public AI until key and protection configured.
   - Test consent/no-network path, invalid AI response, pinned selection, outage fallback; run real smoke test with approved non-sensitive data if key available.
 - [ ] 7. Polish and verify (R6)
   - Retro/Y2K disk artwork, responsive shell, writer transitions, actual byte meter, keyboard and reduced motion. Add optional sound only if time remains. Run full unit/property/integration/e2e tests, typecheck and build; document actual results.

@@ -65,7 +65,9 @@ describe('App shell', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'AI review (optional)' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Coming in a later task.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Create a disk and import photos before asking for AI suggestions.'),
+    ).toBeInTheDocument();
 
     await user.click(within(taskbar).getByRole('button', { name: /^Writer/ }));
     expect(screen.getByRole('heading', { level: 1, name: 'Write to disk' })).toBeInTheDocument();

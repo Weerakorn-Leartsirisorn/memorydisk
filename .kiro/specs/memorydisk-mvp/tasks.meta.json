@@ -75,6 +75,33 @@
         "chatSessionId": "sess_9b6b6783-bd0d-4a4a-860a-6ce7a4b728b7",
         "timestamp": 1796404397693
       }
+    ],
+    "6. Implement optional AI adapter and consent/review (R3)": [
+      {
+        "executionId": "bcc2c464-9c64-44c0-8bde-0935f2b5faa1",
+        "chatSessionId": "sess_9b6b6783-bd0d-4a4a-860a-6ce7a4b728b7",
+        "timestamp": 1796404807133
+      },
+      {
+        "executionId": "bcc2c464-9c64-44c0-8bde-0935f2b5faa1",
+        "chatSessionId": "sess_9b6b6783-bd0d-4a4a-860a-6ce7a4b728b7",
+        "timestamp": 1796404812410
+      },
+      {
+        "executionId": "bcc2c464-9c64-44c0-8bde-0935f2b5faa1",
+        "chatSessionId": "sess_9b6b6783-bd0d-4a4a-860a-6ce7a4b728b7",
+        "timestamp": 1796406145900
+      },
+      {
+        "executionId": "5a744350-b29f-4f16-9298-2c499b5c441a",
+        "chatSessionId": "sess_9b6b6783-bd0d-4a4a-860a-6ce7a4b728b7",
+        "timestamp": 1796406330587
+      },
+      {
+        "executionId": "5a744350-b29f-4f16-9298-2c499b5c441a",
+        "chatSessionId": "sess_9b6b6783-bd0d-4a4a-860a-6ce7a4b728b7",
+        "timestamp": 1796406770387
+      }
     ]
   }
 }

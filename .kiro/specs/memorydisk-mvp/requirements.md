@@ -13,7 +13,7 @@ As a user, I want a named, colored disk with notes so I can organize memories.
 
 ## R3 — Optional AI curation
 1. Before any external AI request, the system shall disclose precisely which thumbnails and text will be sent and require explicit approval for that request.
-2. On consent, the system shall send at most 20 selected re-encoded thumbnails (max 512px longest side, 80 KiB each) and allowed text with stable IDs, to a server-only AI adapter.
+2. On consent, the system shall send at most 20 selected re-encoded thumbnails (max 512px longest side, 80 KiB each) and allowed text with stable IDs, to a server-only AI adapter (OpenRouter, restricted to providers with no data collection and zero data retention).
 3. The system shall validate proposed selections, reasons, captions and story against input IDs and schema. Users shall approve or edit proposals; AI shall not invent factual details, overwrite notes or omit pinned items.
 4. If consent is refused, API fails, quota is exceeded or AI is disabled, the system shall offer manual selection and editing without blocking writing. No fake AI success.
 
