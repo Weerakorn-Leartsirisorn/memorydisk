@@ -48,17 +48,30 @@ describe('App shell', () => {
       'aria-current',
       'step',
     );
-    expect(screen.getByText('Coming in a later task.')).toBeInTheDocument();
+    expect(screen.getByText('Create a disk before writing an archive.')).toBeInTheDocument();
   });
 
-  it('reaches every workflow step as an honest placeholder or screen', async () => {
+  it('reaches every workflow step as a real screen or honest placeholder', async () => {
     const user = userEvent.setup();
     render(<App />);
     const taskbar = screen.getByRole('navigation', { name: 'Workflow steps' });
-    for (const name of [/^Import/, /^AI review/, /^Writer/, /^Viewer/]) {
-      await user.click(within(taskbar).getByRole('button', { name }));
-      expect(screen.getByText('Coming in a later task.')).toBeInTheDocument();
-    }
+
+    await user.click(within(taskbar).getByRole('button', { name: /^Import/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Import memories' })).toBeInTheDocument();
+    expect(screen.getByText(/Create a disk before importing photos or notes/)).toBeInTheDocument();
+    expect(inMain().getByRole('button', { name: 'Create disk' })).toBeInTheDocument();
+
+    await user.click(within(taskbar).getByRole('button', { name: /^AI review/ }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'AI review (optional)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Coming in a later task.')).toBeInTheDocument();
+
+    await user.click(within(taskbar).getByRole('button', { name: /^Writer/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Write to disk' })).toBeInTheDocument();
+
+    await user.click(within(taskbar).getByRole('button', { name: /^Viewer/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Viewer' })).toBeInTheDocument();
   });
 
   it('validates the title on the create form and continues with a valid draft', async () => {

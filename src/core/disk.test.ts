@@ -43,7 +43,15 @@ describe('createDiskDraft', () => {
     });
     expect(result).toEqual({
       ok: true,
-      draft: { id: 'disk-1', title: 'Trip', color: '#A58CDA', createdAt: '2026-10-31T12:00:00.000Z' },
+      draft: {
+        id: 'disk-1',
+        title: 'Trip',
+        color: '#A58CDA',
+        createdAt: '2026-10-31T12:00:00.000Z',
+        description: '',
+        story: '',
+        memories: [],
+      },
     });
   });
 

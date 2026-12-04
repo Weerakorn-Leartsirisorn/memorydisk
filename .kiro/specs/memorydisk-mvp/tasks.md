@@ -8,7 +8,7 @@ Execute in order; do not mark complete without evidence. Tasks reference require
 - [x] 2. Implement core format and exact byte guard (R4, R5)
   - Add constants, strict v1 manifest schema, writer using JSZip, final Blob size assertion, typed errors and synthetic fixtures.
   - Unit/property tests for 1,474,559 / 1,474,560 / 1,474,561 bytes, UTF-8 overhead, actual archive size and schema rejection.
-- [ ] 3. Implement local importer and draft editing (R1, R2)
+- [x] 3. Implement local importer and draft editing (R1, R2)
   - File validation, previews, limits, manual selection, pin/order/caption, cleanup and cancellation. No mutation of originals.
   - Test invalid file and mixed batch, selected/pinned preservation, keyboard controls.
 - [ ] 4. Implement compression engine and writer UI (R4)

@@ -24,6 +24,25 @@
         "chatSessionId": "sess_0e303894-0514-4915-b170-57c384efea29",
         "timestamp": 1796399028104
       }
+    ],
+    "3. Implement local importer and draft editing (R1, R2)": [
+      {
+        "executionId": "5c151741-0d06-4d56-aba8-67c3748406d7",
+        "chatSessionId": "sess_0e303894-0514-4915-b170-57c384efea29",
+        "timestamp": 1796399323709
+      },
+      {
+        "executionId": "5c151741-0d06-4d56-aba8-67c3748406d7",
+        "chatSessionId": "sess_0e303894-0514-4915-b170-57c384efea29",
+        "timestamp": 1796401051716
+      }
+    ],
+    "4. Implement compression engine and writer UI (R4)": [
+      {
+        "executionId": "5c151741-0d06-4d56-aba8-67c3748406d7",
+        "chatSessionId": "sess_0e303894-0514-4915-b170-57c384efea29",
+        "timestamp": 1796401109082
+      }
     ]
   }
 }

@@ -42,6 +42,24 @@ export function titleErrorMessage(error: TitleError): string {
     : `Title is too long. Use at most ${TITLE_MAX_LENGTH} characters.`;
 }
 
+export type ImageFormat = 'jpeg' | 'png' | 'webp';
+
+/** A source image retained in the session draft. The original File is never modified. */
+export interface MemoryItem {
+  readonly id: string;
+  readonly file: File;
+  /** Object URL owned by the draft and revoked on removal/replacement. */
+  readonly previewUrl: string;
+  readonly caption: string;
+  readonly pinned: boolean;
+  readonly selected: boolean;
+  /** Actual decoded dimensions. */
+  readonly width: number;
+  readonly height: number;
+  readonly format: ImageFormat;
+  readonly byteSize: number;
+}
+
 /** Session-only draft. Nothing is saved until a later task adds persistence. */
 export interface DiskDraft {
   readonly id: string;
@@ -49,6 +67,10 @@ export interface DiskDraft {
   readonly color: string;
   /** ISO 8601 creation timestamp. */
   readonly createdAt: string;
+  readonly description: string;
+  readonly story: string;
+  /** Display order is array order. */
+  readonly memories: readonly MemoryItem[];
 }
 
 export interface DraftEnvironment {
@@ -65,7 +87,15 @@ export function createDiskDraft(title: string, color: string, env: DraftEnvironm
   if (!result.ok) return result;
   return {
     ok: true,
-    draft: { id: env.id, title: result.value, color, createdAt: env.now.toISOString() },
+    draft: {
+      id: env.id,
+      title: result.value,
+      color,
+      createdAt: env.now.toISOString(),
+      description: '',
+      story: '',
+      memories: [],
+    },
   };
 }
 

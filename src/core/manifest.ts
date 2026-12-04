@@ -23,10 +23,9 @@ import {
   type Result,
 } from './errors';
 
-/** Number of user-visible code points, matching the existing title helper. */
-export function codePointLength(value: string): number {
-  return Array.from(value).length;
-}
+import { codePointLength } from './text';
+
+export { codePointLength };
 
 const TitleSchema = z.string().superRefine((value, ctx) => {
   const length = codePointLength(value.trim());
