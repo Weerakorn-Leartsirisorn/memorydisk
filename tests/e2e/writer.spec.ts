@@ -23,10 +23,11 @@ async function uploadBuffer(
   await page.getByLabel('Choose JPEG, PNG, or WebP images').setInputFiles(file);
 }
 
-async function generateNoisePng(page: Page): Promise<Buffer> {
-  const dataUrl = await page.evaluate(async () => {
-    const width = 1600;
-    const height = 1200;
+async function generateNoisePng(
+  page: Page,
+  size: { width: number; height: number } = { width: 1600, height: 1200 },
+): Promise<Buffer> {
+  const dataUrl = await page.evaluate(async ({ width, height }) => {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -63,7 +64,7 @@ async function generateNoisePng(page: Page): Promise<Buffer> {
       });
       reader.readAsDataURL(blob);
     });
-  });
+  }, size);
 
   const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
   return Buffer.from(base64, 'base64');
@@ -214,6 +215,75 @@ test('a tiny 8x8 source is written without upscaling', async ({ page }) => {
     body: JSON.stringify(measurement, null, 2),
     contentType: 'application/json',
   });
+});
+
+test('over-budget input is refused with all passes measured and no export', async ({ page }) => {
+  // 50 incompressible 400x300 images cannot fit in 1,474,560 bytes even at
+  // the smallest ladder step (480px, quality 0.5).
+  const noise = await generateNoisePng(page, { width: 400, height: 300 });
+  await startDisk(page, 'Too much noise');
+  const files = Array.from({ length: 50 }, (_, index) => ({
+    name: `noise-${String(index + 1).padStart(2, '0')}.png`,
+    mimeType: 'image/png',
+    buffer: noise,
+  }));
+  await page.getByLabel('Choose JPEG, PNG, or WebP images').setInputFiles(files);
+  await expect(page.getByRole('img', { name: 'Preview of noise-50.png' })).toBeVisible({
+    timeout: 120_000,
+  });
+  await page.getByRole('button', { name: 'Continue to writer' }).click();
+  await expect(page.getByTestId('writer-draft-summary')).toContainText('50 images selected');
+
+  let downloads = 0;
+  page.on('download', () => {
+    downloads += 1;
+  });
+
+  await page.getByRole('button', { name: 'Write to disk', exact: true }).click();
+  await expect(page.getByTestId('over-capacity-message')).toBeVisible({ timeout: 170_000 });
+  await expect(page.getByRole('alert').filter({ hasText: 'over capacity' })).toBeVisible();
+  await expect(page.getByTestId('write-stage')).toContainText('stopped');
+
+  const records = await page.getByTestId('pass-record').allTextContents();
+  expect(records).toHaveLength(7);
+  const sizes = records.map((text) =>
+    Number(/([\d,]+) bytes \(over by/.exec(text)?.[1]?.replace(/,/g, '') ?? '0'),
+  );
+  for (const size of sizes) expect(size).toBeGreaterThan(MAX_DISK_BYTES);
+  console.log(`OVER_BUDGET_PASS_SIZES ${JSON.stringify(sizes)}`);
+
+  await expect(page.getByText('No image was removed.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download .memorydisk' })).toHaveCount(0);
+  await expect(page.getByTestId('archive-result')).toHaveCount(0);
+  await expect(page.getByTestId('writer-draft-summary')).toContainText('50 images selected');
+  expect(downloads).toBe(0);
+});
+
+test('cancel leaves the previous verified archive intact and exportable', async ({ page }) => {
+  const original = await generateNoisePng(page, { width: 1200, height: 900 });
+  await startDisk(page, 'Cancel me');
+  await uploadBuffer(page, { name: 'noise.png', mimeType: 'image/png', buffer: original });
+  await expect(page.getByRole('img', { name: 'Preview of noise.png' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue to writer' }).click();
+
+  const { bytes } = await writeAndMeasure(page);
+  const before = await downloadArchive(page);
+  expect(before.byteLength).toBe(bytes);
+
+  // Slow the real encoder so there is a window to cancel an in-flight write.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
+  await page.getByRole('button', { name: 'Write again' }).click();
+  await expect(page.getByTestId('write-stage')).toContainText(/Validating|Encoding|Packaging/);
+  await page.getByRole('button', { name: 'Cancel writing' }).click();
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+
+  await expect(page.getByTestId('write-stage')).toContainText('Writing canceled');
+  await expect(page.getByRole('heading', { name: 'Previous verified archive' })).toBeVisible();
+  await expect(page.getByTestId('final-byte-value')).toHaveText(bytes.toLocaleString('en-US'));
+  const after = await downloadArchive(page);
+  expect(after.equals(before)).toBe(true);
+  console.log(`CANCEL_PREVIOUS_ARCHIVE_BYTES ${after.byteLength}`);
 });
 
 test.describe('mobile layout and keyboard path', () => {

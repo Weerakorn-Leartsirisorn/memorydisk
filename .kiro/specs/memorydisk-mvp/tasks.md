@@ -11,7 +11,7 @@ Execute in order; do not mark complete without evidence. Tasks reference require
 - [x] 3. Implement local importer and draft editing (R1, R2)
   - File validation, previews, limits, manual selection, pin/order/caption, cleanup and cancellation. No mutation of originals.
   - Test invalid file and mixed batch, selected/pinned preservation, keyboard controls.
-- [ ] 4. Implement compression engine and writer UI (R4)
+- [x] 4. Implement compression engine and writer UI (R4)
   - Browser encoder, bounded quality ladder, packaging each pass, real stage feedback, preview, explicit over-budget error, export guard.
   - Test actual image encode and archive output, cancellation, large input and over-budget refusal. Manual selection -> download must work now.
 - [ ] 5. Implement safe archive reader, library persistence and viewer (R1, R5)
