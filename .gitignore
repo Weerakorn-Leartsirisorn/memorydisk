@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Vercel / tooling
+.vercel/
+.vite/
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# NOTE: `.kiro/` must stay tracked (hackathon requirement). Never add it here.
