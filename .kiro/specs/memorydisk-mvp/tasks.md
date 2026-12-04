@@ -22,7 +22,7 @@ Execute in order; do not mark complete without evidence. Tasks reference require
   - Test consent/no-network path, invalid AI response, pinned selection, outage fallback; run real smoke test with approved non-sensitive data if key available.
 - [x] 7. Polish and verify (R6)
   - Retro/Y2K disk artwork, responsive shell, writer transitions, actual byte meter, keyboard and reduced motion. Add optional sound only if time remains. Run full unit/property/integration/e2e tests, typecheck and build; document actual results.
-- [ ] 8. Deploy and prepare hackathon submission (R6)
+- [-] 8. Deploy and prepare hackathon submission (R6)
   - Configure Vercel, smoke test public URL in clean browser, demo dataset with license, README setup/privacy/file format/AI caveats, capture Kiro usage evidence, keep `.kiro` in public repo, record concise demo showing real byte limit and round-trip. Confirm current official rules and deadline before submission. No credentials/personal photos in repository.
 
 Suggested critical path: 1–5 before AI; 6 once core works; 7–8 with enough time reserved for submission. If AI cannot be enabled, disclose it rather than simulating output.
