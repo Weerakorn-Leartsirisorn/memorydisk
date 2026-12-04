@@ -5,7 +5,7 @@ Execute in order; do not mark complete without evidence. Tasks reference require
 - [x] 1. Scaffold workspace and UI shell (R1, R6)
   - Initialize Vite React TypeScript, compatible dependencies, scripts, strict typing, gitignore (not `.kiro`), `.env.example`, MIT license with owner/year confirmed by user before publication. Create accessible responsive desktop shell with design tokens, library empty state, basic workflow navigation. No fake disk data unless explicitly labeled demo.
   - Verify dev server, typecheck, unit test smoke and production build.
-- [ ] 2. Implement core format and exact byte guard (R4, R5)
+- [x] 2. Implement core format and exact byte guard (R4, R5)
   - Add constants, strict v1 manifest schema, writer using JSZip, final Blob size assertion, typed errors and synthetic fixtures.
   - Unit/property tests for 1,474,559 / 1,474,560 / 1,474,561 bytes, UTF-8 overhead, actual archive size and schema rejection.
 - [ ] 3. Implement local importer and draft editing (R1, R2)
