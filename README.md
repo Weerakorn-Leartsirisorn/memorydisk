@@ -6,7 +6,7 @@ MemoryDisk turns a photo collection into a small, portable `.memorydisk` file wi
 
 Built for **Kiroween 2026, Resurrection category**: the 1.44 MB floppy disk, resurrected as a memory capsule. It is not a FAT12 disk image, a cloud drive or an OS emulator. The point is deliberate selection, not unlimited storage.
 
-Live demo: `[DEPLOYED URL - owner to fill]`
+Live demo: https://memorydisk.vercel.app/
 
 ## Screenshots
 
